@@ -2,11 +2,11 @@
 
 A shop orders at the start of each period. It pays for each unit, for the stock that it keeps, and for the demand that must wait. The law of the demand is not known: the shop has a belief about it and corrects this belief with Bayes' rule after each demand.
 
-The optimal policy is simple in form. It orders up to a level $S$, and $S$ depends only on the current belief. This was proved in [1] for a general demand and a general belief, with an equation for the derivative of the value function. This repository solves that equation in two cases and simulates the inventory.
+The optimal policy is simple in form. It orders up to a level $S$, and $S$ depends only on the current belief. This was proved in [1] for a general demand and a general belief, with an equation for the derivative of the value function. This repository solves that equation in two cases, simulates the inventory, draws the figures of the article again and gives its data.
 
-![The iterates that give the level, and the level during the learning](figure.png)
+<p align="center"><img src="figure.png" width="720" alt="The functions U for one, two, three and more periods, and their limit"></p>
 
-Left: the functions $U_1^k$, which take $k$ periods into account, and their limit. The zero of the limit gives the first level. Right: the level during 120 periods, for two first beliefs. The bands contain 90 percent of 20,000 paths. Both go to the level of a shop that knows the demand.
+Figures 1 and 2 of the article. (a) The functions $U_1^k$, which take $k$ periods into account, and their limit $U_1$. (b) The same functions near their zeros. The zero of the limit, 1.085, gives the first base-stock level. (c) The functions for $a=2$, after one demand.
 
 ## The model
 
@@ -45,17 +45,25 @@ It is computed from one point to the next, exactly for a function that is linear
 
 The myopic policy uses the current belief as if it would not change. The optimal level is always lower: an order that is too large cannot be taken back after the shop has learned that the demand is small.
 
-![One path of the inventory, and the belief](simulation.png)
+<p align="center"><img src="learning.png" width="720" alt="The base-stock level during 120 periods for two first beliefs"></p>
 
-Left: thirty periods for a true mean demand of 4 and the first belief $\lambda=10$, $a=1$. Right: the belief about the rate at four moments.
+The level while the demand is learned, for two first beliefs. Thick lines: median of 20,000 paths. Dashed lines: 5 and 95 percent. Thin lines: single paths. Both medians go to the level of a shop that knows the demand.
+
+<p align="center"><img src="simulation.png" width="720" alt="One path of the inventory, and the belief at four moments"></p>
+
+(a) Thirty periods for a true mean demand of 4 and the first belief $\lambda=10$, $a=1$. In each period the shop orders up to the blue level, then the demand arrives. (b) The belief about the rate at four moments.
 
 ## Case 2: a low or a high demand
 
 The demand is exponential with mean 1/2 or 1, and the shop does not know which. The belief is $\beta$, the probability of the low demand divided by that of the high demand. On the lines where $\log\beta-x$ is constant the equation is again a convolution.
 
-<p align="center"><img src="surface.png" width="560" alt="Derivative of the value function for all inventories and beliefs, and the base-stock level"></p>
+<p align="center"><img src="surface.png" width="640" alt="The functions Z'1, Z'2 and Z'3 over the inventory and the belief"></p>
 
-The derivative of the value function is zero up to the base-stock level, the red curve, and positive beyond it. When the low demand becomes certain the level goes from 0.8622 to 0.4311.
+Figure 3 of the article: the derivative of the value function for one, two and three periods. It is zero up to the base-stock level, the black curve, and positive beyond it. In the magenta region the shop orders.
+
+<p align="center"><img src="levels.png" width="720" alt="The base-stock level for each belief, and the error after k iterations"></p>
+
+(a) The level for each belief, with the values of Table 6 of the article. It goes from 0.8622, when the high demand is certain, to 0.4311, when the low demand is certain. (b) The error after $k$ iterations: four iterations are enough for an error below $2\cdot 10^{-5}$.
 
 | $\beta$ | 1/4 | 1 | 2 | 3 | 4 |
 |:---|---:|---:|---:|---:|---:|
@@ -91,6 +99,13 @@ Table 1 of the paper follows the inventory for five demands, from the first beli
 | Level, with $L$ from this program | 3.256 | 4.706 | 3.153 | 2.420 | 2.631 |
 | Inventory at the start | 0 | −3.162 | 4.297 | 3.839 | −0.056 |
 
+## Data
+
+The folder `data` holds two kinds of files.
+
+1. `printed_table1` to `printed_tables7_8`: the eight tables of the article, as printed there. They contain the demands, the beliefs, the levels, the orders, the inventories and the costs. The table numbers are those of the journal version.
+2. `computed_...`: the numbers of this program behind the figures. They are the levels $L(a)$ for $a=1$ to 1000, the functions $U_1^k$ and $U_2^k$ with their zeros, the levels $S_k(\beta)$, the functions $Z_1'$, $Z_2'$ and $Z_3'$ on a grid, and the levels while the demand is learned.
+
 ## Checks
 
 1. For $k=1$, 2 and 3 the zeros of $U_1^k$ are also computed from the first formula, with adaptive integration and no change of variable. They are 1.368421, 1.192911 and 1.131714 by both methods.
@@ -102,7 +117,10 @@ Table 1 of the paper follows the inventory for five demands, from the first beli
 | File | Contents |
 |:---|:---|
 | `base_stock.py` | the two cases, the simulation, the checks and the values printed in the paper |
-| `figure.py` | draws the three figures |
+| `figure.py` | draws the five figures |
+| `plotstyle.py` | the look of the figures |
+| `data.py` | writes the computed data files |
+| `data/` | the tables of the article and the computed data |
 
 ## How to run
 
@@ -110,12 +128,14 @@ Table 1 of the paper follows the inventory for five demands, from the first beli
 pip install numpy scipy matplotlib
 python base_stock.py
 python figure.py
+python data.py
 ```
 
 ## References
 
 1. A. Bensoussan, S. P. Sethi, A. Thiam and J. Turi, *Optimality of Base-Stock Policy Under Unknown General Demand Distributions: New Methods, New Results, and Computations*, Production and Operations Management 34 (2025), no. 11, 3701-3722. [doi:10.1177/10591478251345135](https://doi.org/10.1177/10591478251345135)
-2. H. Scarf, *Bayes Solutions of the Statistical Inventory Problem*, Annals of Mathematical Statistics 30 (1959), 490-508.
+2. A. Bensoussan, S. P. Sethi, A. Thiam and J. Turi, *Inventory Control Driven by Demand Data: Optimality and Computation of Base Stocks*, SSRN Electronic Journal (2020). [doi:10.2139/ssrn.3730630](https://doi.org/10.2139/ssrn.3730630). First version of the article, with its own repository: [Inventory-Control-Driven-by-Demand-Data](https://github.com/Abdoulaye2210/Inventory-Control-Driven-by-Demand-Data)
+3. H. Scarf, *Bayes Solutions of the Statistical Inventory Problem*, Annals of Mathematical Statistics 30 (1959), 490-508.
 
 ## Author
 
