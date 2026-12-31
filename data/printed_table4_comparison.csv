@@ -1,0 +1,10 @@
+first_belief_lambda,first_belief_a,policy,mean_cost,time_seconds,level_in_period_200
+3,1,optimal,412.39,5.12,3.279
+3,1,first myopic,464.32,1.25,3.752
+3,1,second myopic,530.86,1.23,3.744
+5,1,optimal,428.05,5.67,3.507
+5,1,first myopic,483.84,1.30,3.761
+5,1,second myopic,543.10,1.20,3.753
+10,1,optimal,467.05,5.81,3.533
+10,1,first myopic,509.91,1.28,3.783
+10,1,second myopic,596.20,1.23,3.774
