@@ -61,9 +61,9 @@ The level while the demand is learned, for two first beliefs. Thick lines: media
 
 The demand is exponential with mean 1/2 or 1, and the shop does not know which. The belief is $\beta$, the probability of the low demand divided by that of the high demand. On the lines where $\log\beta-x$ is constant the equation is again a convolution.
 
-<p align="center"><img src="surface.png" width="640" alt="The functions Z'1, Z'2 and Z'3 over the inventory and the belief"></p>
+<p align="center"><img src="surface.png" width="600" alt="The functions Z'1, Z'2 and Z'3 over the inventory and the belief, from two sides"></p>
 
-Figure 3 of the article: the derivative of the value function for one, two and three periods. It is zero up to the base-stock level, the black curve, and positive beyond it. In the magenta region the shop orders.
+Figure 3 of the article: the derivative of the value function for one, two and three periods, from two sides. It is zero up to the base-stock level, the dark gray curve, and positive beyond it. In the pink region the shop orders.
 
 <p align="center"><img src="levels.png" width="720" alt="The base-stock level for each belief, and the error after k iterations"></p>
 
