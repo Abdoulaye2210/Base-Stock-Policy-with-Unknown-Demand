@@ -1,14 +1,16 @@
-"""Draws the five figures of this repository: figure.png (Figures 1 and 2 of the paper), surface.png
-(Figure 3 of the paper), levels.png (Table 6 of the paper), learning.png and simulation.png."""
+"""Draws the six figures of this repository: figure.png (Figures 1 and 2 of the paper), functions.png
+(the same functions as one surface), surface.png (Figure 3 of the paper), levels.png (Table 6 of the paper),
+learning.png and simulation.png (the belief and the base-stock level during fifty periods)."""
 
 from mpl_toolkits.mplot3d.art3d import Poly3DCollection
 from PIL import Image, ImageChops
-from scipy.stats import gamma
+from scipy.special import gammaln
 from plotstyle import *
 import base_stock as bs
 
 SEQ, LIMIT = "#F5B070", "#5C97CF"                      # orange and blue, as in the paper
 LAYERS, DOMAIN = ("#9AD6A0", "#FBE39A", "#9DBBEF"), "#F5B9DF"
+TIME = LinearSegmentedColormap.from_list("time", ["#FBE9B0", "#F7DE95", "#CDE3A2", "#9AD3B4", "#74C0DA", "#5AA7DE"])
 
 
 def iterates_panel(ax, a, shown, marked, x):
@@ -171,55 +173,86 @@ def draw_learning(paths=20000, n=120):
     return fig
 
 
-def path(n=30):
-    """One path of the inventory for the first belief lam = 10, a = 1 and a true mean demand of 4."""
-    L = bs.surrogate_levels(200)
-    D = np.random.default_rng(12).exponential(4.0, (1, 200))
-    S, X, _ = bs.simulate(D, lambda l, k: l * L[k], 10)
-    return D[0], S[0, :n], X[0, :n]
+def path(n=50):
+    """Fifty periods for the first belief lam = 10, a = 1 and a true mean demand of 4: the beliefs and the levels."""
+    L = bs.surrogate_levels(n)
+    D = np.random.default_rng(12).exponential(4.0, (1, 200))[:, :n]
+    a, lam = np.arange(1, n + 1), 10 + np.r_[0, np.cumsum(D[0])][:n]
+    return a, lam, bs.simulate(D, lambda l, k: l * L[k], 10)[0][0]
 
 
-def inventory_panel(ax, D, S, X):
-    """Orders as vertical lines, demands as falling lines, and the base-stock level."""
-    n = len(S)
-    t, y = np.arange(1, n + 1), np.maximum(S, X)
-    ax.axhspan(-14, 0, color="#F4F5F6", zorder=0)
-    ax.vlines(t, X, y, color=BRICK, lw=2.0, zorder=3)
-    for k in range(n):
-        ax.plot([t[k], t[k] + 1], [y[k], y[k] - D[k]], color=DARK, lw=1.4, zorder=4)
-    ax.step(np.append(t, n + 1), np.append(S, S[-1]), where="post", color=BLUE, lw=2.0, zorder=5)
-    ax.axhline(0, color=DARK, lw=0.9)
-    ax.set(xlim=(1, n + 1), ylim=(-12.5, 12.5), xlabel="period $n$", ylabel="inventory (units)", xticks=[1, 5, 10, 15, 20, 25, 30])
-    ax.xaxis.set_minor_locator(matplotlib.ticker.MultipleLocator(1))
-    return t, y
+def belief_density(mean, a, lam):
+    """Density of the mean demand 1 / xi when the rate xi has the law Gamma(a, rate lam)."""
+    return np.exp(a * np.log(lam) - gammaln(a) - (a + 1) * np.log(mean) - lam / mean)
 
 
-def draw_simulation():
-    D, S, X = path()
-    fig = plt.figure(figsize=(7.0, 9.35))
-    a, b = axes(fig, 0.75, 5.55, 6.05, 3.45), axes(fig, 0.75, 1.3, 6.05, 2.95)
-    t, y = inventory_panel(a, D, S, X)
-    a.set_title(r"(a) thirty periods, true mean demand 4, first belief $\lambda=10$, $a=1$", loc="left")
-    callout(a, "base-stock level $S_n$", (14.5, 9.6), (np.repeat(np.arange(1, 32), 2)[1:-1], np.repeat(S, 2)), (12.0, 5.6), BLUE, 1.0)
-    k = 7
-    callout(a, "order up to $S_n$", (13.2, -5.4), ([t[k]] * 50, np.linspace(X[k], y[k], 50)), (8.1, -4.2), BRICK, 1.0)
-    m = int(np.argmin(X))
-    callout(a, f"demand of {D[m - 1]:.1f} units", (21.5, -9.6), (np.linspace(t[m - 1], t[m - 1] + 1, 60), np.linspace(y[m - 1], y[m - 1] - D[m - 1], 60)), (26.6, -7.0), DARK, 0.8)
-    a.text(1.5, -11.4, "backlog", fontsize=11.5, color="#7B8288", va="center")
-    key(fig, [line(DARK, "inventory during the period", 1.4), line(BRICK, "order", 2.0), line(BLUE, "base-stock level", 2.0)], 3, 3.78, 4.93)
+def write_labels(ax, fonts, sides):
+    """Size of the letters, and the side on which the numbers of the two lower axes stand."""
+    ax.tick_params(labelsize=fonts[1])
+    for axis in (ax.xaxis, ax.yaxis, ax.zaxis):
+        axis.label.set_fontsize(fonts[0])
+    for axis, side in zip((ax.xaxis, ax.yaxis), sides):
+        for t in axis.get_major_ticks():
+            t.label1.set_horizontalalignment(side)
 
-    xi = np.linspace(0, 0.6, 900)
-    lam = 10 + np.r_[0, np.cumsum(D)]
-    f = {m: gamma.pdf(xi, 1 + m, scale=1 / lam[m]) for m in (0, 5, 30, 199)}
-    for m, color, width in ((0, "#BCC3C7", 1.8), (5, YELLOW, 2.0), (30, ORANGE, 2.0), (199, NAVY, 2.6)):
-        b.plot(xi, f[m], color=color, lw=width)
-    b.axvline(0.25, color=DARK, lw=1.2, ls=DASH)
-    b.set(xlim=(0, 0.6), ylim=(0, 27), xlabel=r"rate $\xi$ of the demand (1/units)", ylabel="density of the belief (units)")
-    b.set_title("(b) the belief about the rate, corrected by Bayes' rule", loc="left")
-    callout(b, "first belief", (0.075, 13.5), (xi, f[0]), (0.045, 6.4), "#8A9095", 0.9)
-    callout(b, "after 199 demands", (0.375, 21.5), (xi, f[199]), (0.243, 21.5), NAVY, 1.3)
-    callout(b, "true rate 1/4", (0.40, 13.0), (np.full(200, 0.25), np.linspace(0, 27, 200)), (0.25, 10.5), DARK, 0.6)
-    key(fig, [line("#BCC3C7", "first belief", 1.8), line(YELLOW, "after 5 demands", 2.0), line(ORANGE, "after 30 demands", 2.0), line(NAVY, "after 199 demands", 2.6), line(DARK, "true rate", 1.2, DASH)], 3, 3.78, 0.68)
+
+def draw_simulation(size=(7.0, 6.1), place=(-0.07, 0.075, 1.04, 1.03), fonts=(13, 11.5, 11.5), pads=(4, 5, 3), width=1.35, zoom=0.94, low=0.46, near=1.0):
+    """One curve for each period: the density of the belief about the mean demand. The red line is the base-stock level."""
+    a, lam, S = path()
+    n, mean = len(a), np.linspace(0.05, 14, 700)
+    fig = plt.figure(figsize=size)
+    ax = fig.add_axes(place, projection="3d", computed_zorder=False, facecolor="none")
+    height = np.empty(n)
+    for k in range(n - 1, -1, -1):                                       # from the back to the front
+        f, color = belief_density(mean, a[k], lam[k]), np.array(TIME(k / (n - 1))[:3])
+        edge = np.column_stack([np.r_[mean[0], mean, mean[-1]], np.full(len(mean) + 2, k + 1), np.r_[0, f, 0]])
+        ax.add_collection3d(Poly3DCollection([edge], facecolors=[(*color, 0.95)], edgecolors="none", zorder=2 * (n - k)))
+        ax.plot(mean, np.full(len(mean), k + 1), f, color=0.64 * color, lw=0.55 * width, zorder=2 * (n - k) + 1)
+        height[k] = np.interp(S[k], mean, f)
+    ax.plot(S, np.arange(1, n + 1), height, color=BRICK, lw=2.3 * width, zorder=500, solid_joinstyle="round")
+    ax.set(xlim=(0, 14), ylim=(1, n), zlim=(0, 0.68))
+    space(ax, (1.25, 1.15, 0.74), zoom, (33, -63), ([0, 4, 8, 12], [1, 10, 20, 30, 40, 50], [0, 0.2, 0.4, 0.6]), ("mean demand (units)", "period $n$", "density (1/units)"), pads)
+    write_labels(ax, fonts, ("right", "left"))
+    ax.tick_params(pad=near)
+    patch = lambda color, name: Patch(fc=color, ec="#5B6A75", lw=0.5, label=name)
+    key(fig, [patch(TIME(0.0), "first belief"), patch(TIME(1.0), f"after {n - 1} demands"), line(BRICK, "base-stock level", 2.3 * width)], 3, size[0] / 2, low,
+        handlelength=1.3, columnspacing=0.9, fontsize=fonts[2])
+    return fig
+
+
+def functions(shapes, x, periods=90, n=5000):
+    """U_a(x) for any real a >= 1, and the zeros L(a)."""
+    K, P = bs.constants()
+    t = np.linspace(0, np.log1p(x[-1]), n + 1)
+    U, L = [], []
+    for a in shapes:
+        V = np.zeros(n + 1)
+        for b in a + np.arange(periods - 1, -1, -1):
+            G = K - P * np.exp(-b * t) + bs.ALPHA * bs.exponential_average(V, b, t[1])
+            V = np.maximum(G, 0)
+        U.append(np.interp(np.log1p(x), t, V))
+        L.append(np.expm1(bs.zero(t, G)))
+    return np.array(U), np.array(L)
+
+
+def draw_functions(size=(7.0, 6.1), place=(0.03, 0.075, 1.0, 1.03), fonts=(13, 11.5, 11.5), pads=(3, 3, 4), width=1.35, zoom=0.94, low=0.46, near=1.0):
+    """The functions U_a as one surface over x and a. Figures 1 and 2 of the paper are the curves a = 1 and a = 2."""
+    a, lx = np.linspace(1, 6, 31), np.linspace(-1.2, 2.0, 49)
+    U, L = functions(a, 10**lx)
+    X, A = np.meshgrid(lx, a)
+    fig = plt.figure(figsize=size)
+    ax = fig.add_axes(place, projection="3d", computed_zorder=False, facecolor="none")
+    color = PARULA.reversed()(0.08 + 0.84 * U / U.max())[..., :3] * lit("#FFFFFF", X, A, U, light=(-0.4, -0.5, 0.75), dark=0.74)
+    ax.plot_surface(X, A, U, facecolors=np.clip(color, 0, 1), rstride=1, cstride=1, edgecolor="#7F8C94", linewidth=0.22 * width, shade=False, zorder=2)
+    for i, c in ((0, LIMIT), (6, ORANGE)):
+        ax.plot(lx, np.full(len(lx), a[i]), U[i], color=c, lw=2.6 * width, zorder=6)
+    ax.plot(np.log10(L), a, 0 * L, color=DARK, lw=2.4 * width, zorder=7)
+    ax.set(xlim=(lx[0], lx[-1]), ylim=(1, 6), zlim=(0, 20))
+    space(ax, (1.25, 1.05, 0.85), zoom, (31, -127), ([-1, 0, 1, 2], [1, 2, 3, 4, 5, 6], [0, 5, 10, 15, 20]), ("$x$", "$a$", "$U_a(x)$"), pads)
+    ax.set_xticklabels(["0.1", "1", "10", "100"])
+    write_labels(ax, fonts, ("left", "right"))
+    ax.tick_params(pad=near)
+    key(fig, [line(LIMIT, "$U_1$", 2.6 * width), line(ORANGE, "$U_2$", 2.6 * width), line(DARK, "base-stock level $L(a)$", 2.4 * width)], 3, size[0] / 2, low, handlelength=1.6, fontsize=fonts[2])
     return fig
 
 
@@ -233,6 +266,7 @@ def save_without_margins(fig, name, margin=36):
 
 if __name__ == "__main__":
     draw().savefig("figure.png")
+    draw_functions().savefig("functions.png")
     save_without_margins(draw_surfaces(), "surface.png")
     draw_levels().savefig("levels.png")
     draw_learning().savefig("learning.png")

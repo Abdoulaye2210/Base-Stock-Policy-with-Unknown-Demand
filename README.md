@@ -4,6 +4,10 @@ A shop orders at the start of each period. It pays for each unit, for the stock 
 
 The optimal policy is simple in form. It orders up to a level $S$, and $S$ depends only on the current belief. This was proved in [1] for a general demand and a general belief, with an equation for the derivative of the value function. This repository solves that equation in two cases, simulates the inventory, draws the figures of the article again and gives its data.
 
+<p align="center"><img src="simulation.png" width="660" alt="The belief about the mean demand during fifty periods, with the base-stock level"></p>
+
+Fifty periods for a true mean demand of 4 and the first belief $\lambda=10$, $a=1$. Each curve is the density of the belief about the mean demand $1/\xi$ in one period. It is low and wide at the start. It becomes high and narrow as the demands are observed. The red line is the base-stock level $S$, in units on the same axis. It is 10.85 in the first period and 3.94 in the last one. For a known demand it is 3.45.
+
 <p align="center"><img src="figure.png" width="720" alt="The functions U for one, two, three and more periods, and their limit"></p>
 
 Figures 1 and 2 of the article. (a) The functions $U_1^k$, which take $k$ periods into account, and their limit $U_1$. (b) The same functions near their zeros. The zero of the limit, 1.085, gives the first base-stock level. (c) The functions for $a=2$, after one demand.
@@ -49,13 +53,13 @@ It is computed from one point to the next, exactly for a function that is linear
 
 The myopic policy uses the current belief as if it would not change. The optimal level is always lower: an order that is too large cannot be taken back after the shop has learned that the demand is small.
 
+<p align="center"><img src="functions.png" width="660" alt="The functions U as one surface over x and a, with the base-stock level"></p>
+
+The functions $U_a$ as one surface. The blue curve is $U_1$ and the orange curve is $U_2$, the limits in Figures 1 and 2 of the article. On the flat part $U_a=0$ and the shop orders. The dark line is its edge, the level $L(a)$ of the table. It falls when $a$ grows.
+
 <p align="center"><img src="learning.png" width="720" alt="The base-stock level during 120 periods for two first beliefs"></p>
 
 The level while the demand is learned, for two first beliefs. Thick lines: median of 20,000 paths. Dashed lines: 5 and 95 percent. Thin lines: single paths. Both medians go to the level of a shop that knows the demand.
-
-<p align="center"><img src="simulation.png" width="720" alt="One path of the inventory, and the belief at four moments"></p>
-
-(a) Thirty periods for a true mean demand of 4 and the first belief $\lambda=10$, $a=1$. In each period the shop orders up to the blue level, then the demand arrives. (b) The belief about the rate at four moments.
 
 ## Case 2: a low or a high demand
 
@@ -121,7 +125,7 @@ The folder `data` holds two kinds of files.
 | File | Contents |
 |:---|:---|
 | `base_stock.py` | the two cases, the simulation, the checks and the values printed in the paper |
-| `figure.py` | draws the five figures |
+| `figure.py` | draws the six figures |
 | `plotstyle.py` | the look of the figures |
 | `data.py` | writes the computed data files |
 | `data/` | the tables of the article and the computed data |
