@@ -141,6 +141,10 @@ python data.py
 2. A. Bensoussan, S. P. Sethi, A. Thiam and J. Turi, *Inventory Control Driven by Demand Data: Optimality and Computation of Base Stocks*, SSRN Electronic Journal (2020). [doi:10.2139/ssrn.3730630](https://doi.org/10.2139/ssrn.3730630). First version of the article, with its own repository: [Inventory-Control-Driven-by-Demand-Data](https://github.com/Abdoulaye2210/Inventory-Control-Driven-by-Demand-Data)
 3. H. Scarf, *Bayes Solutions of the Statistical Inventory Problem*, Annals of Mathematical Statistics 30 (1959), 490-508.
 
+## License
+
+© 2026 Abdoulaye Thiam. The programs, the data, the tables and the figures of this repository are under the [Creative Commons Attribution 4.0 International license](https://creativecommons.org/licenses/by/4.0/) (CC BY 4.0), see the file `LICENSE`. Everybody may use, change and share them, on the condition that the author is named. The published article is not part of this repository and has its own license.
+
 ## Author
 
 Abdoulaye Thiam, Department of Mathematics, Allen University, Columbia, South Carolina, USA. [ORCID 0009-0009-0731-0718](https://orcid.org/0009-0009-0731-0718)
