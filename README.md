@@ -63,7 +63,7 @@ The level while the demand is learned, for two first beliefs. Thick lines: media
 
 ## Case 2: a low or a high demand
 
-The demand is exponential with mean 1/2 or 1, and the shop does not know which. The belief is $\beta$, the probability of the low demand divided by that of the high demand. On the lines where $\log\beta-x$ is constant the equation is again a convolution.
+The demand is exponential with mean 1/2 or 1, and the shop does not know which. The belief is $\beta$, the probability of the low demand divided by that of the high demand. On the lines where $\log\,\beta-x$ is constant the equation is again a convolution.
 
 <p align="center"><img src="surface.png" width="600" alt="The functions Z'1, Z'2 and Z'3 over the inventory and the belief, from two sides"></p>
 
